@@ -1,0 +1,40 @@
+import { VerifyToken } from "../utils/token.js";
+
+const CreateAuthError = (message) => {
+    const err = new Error(message);
+    err.statusCode = 401;
+    return err;
+};
+
+// Gatekeeper: put this before any route that needs a logged-in user
+export const Authenticate = (req, res, next) => {
+    const authHeader = req.headers.authorization;
+
+    // Case 1: no token at all
+    if (!authHeader) {
+        return next(CreateAuthError("Authentication required. Please log in."));
+    }
+
+    // Expected format: "Bearer <token>"
+    const [scheme, token] = authHeader.split(" ");
+    if (scheme !== "Bearer" || !token) {
+        return next(CreateAuthError("Invalid authorization format. Use: Bearer <token>"));
+    }
+
+    try {
+        const decoded = VerifyToken(token);
+        // Other middleware and controllers can now read req.user
+        req.user = { id: decoded.id, email: decoded.email };
+        return next();
+    } catch (error) {
+        // Case 2: token was valid once but is now too old
+        if (error.name === "TokenExpiredError") {
+            return next(CreateAuthError("Token has expired. Please log in again."));
+        }
+        // Case 3: token is fake, edited, or broken
+        if (error.name === "JsonWebTokenError") {
+            return next(CreateAuthError("Invalid token."));
+        }
+        return next(error);
+    }
+};
