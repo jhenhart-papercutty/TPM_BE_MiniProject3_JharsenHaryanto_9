@@ -1,4 +1,6 @@
 import { PrismaClient } from "@prisma/client";
+import "dotenv/config";
+import bcrypt from "bcrypt";
 
 const prisma = new PrismaClient();
 
@@ -18,8 +20,28 @@ async function main() {
         typeMap[name] = createdType.id;
     }
 
-    // 2. Refresh the dummy seedings
-    await prisma.fighter.deleteMany();
+    // Check admin password actually exist
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    if (!adminPassword) {
+        throw new Error("ADMIN_PASSWORD is missing in .env");
+    }
+
+    // Create the admin user
+    const adminUser = await prisma.user.upsert({
+        where: { email: "admin@miniarena.local" },
+        update: { 
+            name: "The Admin",
+            password: await bcrypt.hash(adminPassword, 10),
+        },
+        create: {
+            email: "admin@miniarena.local",
+            name: "The Admin",
+            password: await bcrypt.hash(adminPassword, 10),
+        },
+    });
+
+    // 2. Refresh the admin character seedings
+    await prisma.fighter.deleteMany({ where: { userId: adminUser.id } });
 
     // 3. Fill 20 dummy Fighter data
     const dummyFighters = [
@@ -47,10 +69,10 @@ async function main() {
     ];
 
     await prisma.fighter.createMany({
-        data: dummyFighters,
+        data: dummyFighters.map((fighter) => ({ ...fighter, userId: adminUser.id })),
     });
 
-    console.log(`Seeded ${typeNames.length} types and ${dummyFighters.length} fighters.`);
+    console.log(`Seeded ${typeNames.length} types and ${dummyFighters.length} fighters. and created admin`);
 }
 
 main()

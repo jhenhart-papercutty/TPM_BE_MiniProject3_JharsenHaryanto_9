@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 // Limits how often one IP address can hit login / register
 export const AuthRateLimiter = rateLimit({
