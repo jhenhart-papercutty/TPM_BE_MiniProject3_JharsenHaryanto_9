@@ -1,4 +1,5 @@
 import { VerifyToken } from "../utils/token.js";
+import prisma from "../utils/prismaClient.js";
 
 const CreateAuthError = (message) => {
     const err = new Error(message);
@@ -7,7 +8,7 @@ const CreateAuthError = (message) => {
 };
 
 // Gatekeeper: put this before any route that needs a logged-in user
-export const Authenticate = (req, res, next) => {
+export const Authenticate = async (req, res, next) => {
     const authHeader = req.headers.authorization;
 
     // Case 1: no token at all
@@ -23,6 +24,13 @@ export const Authenticate = (req, res, next) => {
 
     try {
         const decoded = VerifyToken(token);
+
+        // Check if the user exist, or a lost token is used
+        const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+        if (!user) {
+            return next(CreateAuthError("User no longer exists. Please log in again."));
+        }
+
         // Other middleware and controllers can now read req.user
         req.user = { id: decoded.id, email: decoded.email };
         return next();

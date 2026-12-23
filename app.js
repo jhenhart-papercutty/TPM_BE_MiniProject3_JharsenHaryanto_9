@@ -11,8 +11,11 @@ app.use(express.json());
 
 // API routing is here
 app.use("/api", apiRoutes);
+app.use((req, res) => {
+    res.status(404).json({ success: false, message: "Route not found." });
+}); // Routes other unknown addresses into a JSON warning
 
-// Global middleware error handling
+// Global middleware for final error catching
 app.use(ErrorHandler);
 
 export default app;
