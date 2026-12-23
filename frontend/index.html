@@ -21,10 +21,27 @@
         <h1 class="h4 mb-0">Mini RPG Battle Arena</h1>
         <small class="text-secondary">Text-Based Prototype - Vanilla JS (ES Modules)</small>
       </div>
-      <div class="d-flex align-items-center gap-2">
-        <span class="badge text-bg-primary" id="stat-battles">Battle(s): 0</span>
-        <span class="badge text-bg-success" id="stat-win">Win: 0</span>
-        <span class="badge text-bg-danger" id="stat-lose">Loss: 0</span>
+
+      <!-- Right Side Headers -->
+      <div class="d-flex flex-column align-items-end gap-2">
+        <!-- Two staged system, first login or register -->
+        <div class="d-flex gap-2" id="auth-guest">
+          <a class="btn btn-outline-light btn-sm" href="./auth.html?mode=login">Login</a>
+          <a class="btn btn-primary btn-sm" href="./auth.html?mode=register">Register</a>
+        </div>
+
+        <!-- Second, logout -->
+        <div class="d-flex align-items-center gap-2 d-none" id="auth-user">
+          <span class="small" id="auth-user-label"></span>
+          <button type="button" class="btn btn-outline-light btn-sm" id="btn-logout">Log Out</button>
+        </div>
+
+        <!-- stats -->
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge text-bg-primary" id="stat-battles">Battle(s): 0</span>
+          <span class="badge text-bg-success" id="stat-win">Win: 0</span>
+          <span class="badge text-bg-danger" id="stat-lose">Loss: 0</span>
+        </div>
       </div>
     </div>
   </header>

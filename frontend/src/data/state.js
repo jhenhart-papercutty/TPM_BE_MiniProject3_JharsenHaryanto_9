@@ -1,3 +1,4 @@
+import { GetToken } from "./auth.js";
 const API_BASE_URL = "http://localhost:3000/api";
 
 // Cached fighters to allow quick retrival of fighters and stuffs
@@ -10,6 +11,7 @@ const RequestJson = async (url, options = {}) => {
     const response = await fetch(url, {
         headers: {
             "Content-Type": "application/json",
+            ...(GetToken() ? { Authorization: `Bearer ${GetToken()}` } : {}),
             ...options.headers,
         },
         ...options,

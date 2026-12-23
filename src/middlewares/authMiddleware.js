@@ -46,3 +46,17 @@ export const Authenticate = async (req, res, next) => {
         return next(error);
     }
 };
+
+// Verify admin authorization for admin exclusive actions
+
+const ADMIN_EMAIL = "admin@miniarena.local"; // must match seed.js
+
+// Must come after Authenticate, which fills in req.user
+export const RequireAdmin = (req, res, next) => {
+    if (req.user?.email !== ADMIN_EMAIL) {
+        const err = new Error("Only The Admin can perform the given action. (Such as modifying character types)");
+        err.statusCode = 403;
+        return next(err);
+    }
+    return next();
+};

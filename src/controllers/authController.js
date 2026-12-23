@@ -16,6 +16,11 @@ export default class AuthController {
         try {
             const cleanEmail = String(req.body.email).trim().toLowerCase();
 
+            // Prevent malicious fake admin login
+            if (cleanEmail === "admin@miniarena.local") {
+                throw CreateAuthError(409, "Email is already registered.");
+            }
+
             const existingUser = await prisma.user.findUnique({
                 where: { email: cleanEmail },
             });

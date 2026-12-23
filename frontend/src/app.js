@@ -28,7 +28,9 @@ import {
     SetSyncStatus,
     ShowFormError,
 } from "./ui/render.js";
-// man.
+import { FetchCurrentUser, Logout } from "./data/auth.js";
+
+// To live doing all of this without a base to reference
 
 // Local states handled by the app itself
 let activeFilter = "All";
@@ -212,6 +214,19 @@ const HandleStartBattle = async () => {
     }
 };
 
+// Show who is logged in, or keep the Login / Register buttons
+const RestoreSession = async () => {
+    try {
+        const user = await FetchCurrentUser();
+        if (!user) return;
+        document.querySelector("#auth-user-label").textContent = `${user.email} (${user.id})`;
+        document.querySelector("#auth-guest").classList.add("d-none");
+        document.querySelector("#auth-user").classList.remove("d-none");
+    } catch (error) {
+        AppendCombatLog(`[ERROR] ${error.message}`, "system");
+    }
+};
+
 // Attach all the event listeners
 const InitApp = async () => {
     fighterFormEl.addEventListener("submit", HandleFormSubmit);
@@ -262,6 +277,11 @@ const InitApp = async () => {
         });
     
     ClearCombatLog();
+    document.querySelector("#btn-logout").addEventListener("click", () => {
+        Logout();
+        window.location.reload();
+    });
+    await RestoreSession();
     CloseFighterForm();
 
     try {
