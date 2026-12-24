@@ -3,6 +3,7 @@ import prisma from "../utils/prismaClient.js";
 import { SendSuccess } from "../utils/response.js";
 import { SignToken } from "../utils/token.js";
 import { DeleteUpload } from "../utils/fileHelper.js";
+import { SendWelcomeEmail } from "../config/mailer.js";
 
 const SALT_ROUNDS = 10;
 
@@ -37,6 +38,8 @@ export default class AuthController {
                 select: { id: true, email: true, createdAt: true },
             });
 
+            // No "await" on purpose: the user shouldn't wait for the email
+            SendWelcomeEmail(newUser.email);
             return SendSuccess(res, 201, "Registration successful", newUser);
         } catch (error) {
             next(error);
