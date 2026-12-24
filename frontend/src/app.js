@@ -27,9 +27,11 @@ import {
     ResetFighterForm,
     SetSyncStatus,
     ShowFormError,
-    RenderAuthHeader
+    RenderAuthHeader,
+    RenderAvatar,
+    ToggleProfileCard,
 } from "./ui/render.js";
-import { FetchCurrentUser, Logout } from "./data/auth.js";
+import { FetchCurrentUser, GetAvatarUrl, Logout, UploadAvatar } from "./data/auth.js";
 
 // To live doing all of this without a base to reference
 
@@ -236,8 +238,26 @@ const RestoreSession = async () => {
         const user = await FetchCurrentUser();
         currentUserId = user?.id ?? null;
         RenderAuthHeader(user);
+        RenderAvatar(GetAvatarUrl(user?.avatar));
     } catch (error) {
         AppendCombatLog(`[ERROR] ${error.message}`, "system");
+    }
+};
+
+const HandleAvatarChange = async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    try {
+        const user = await UploadAvatar(file);
+        RenderAvatar(GetAvatarUrl(user.avatar));
+        ToggleProfileCard(false);
+    } catch (error) {
+        if (error.status === 401) AlertAuthError(error);
+        else alert(error.message);
+    } finally {
+        // Lets you pick the same file again
+        event.target.value = "";
     }
 };
 
@@ -279,22 +299,30 @@ const InitApp = async () => {
     });
 
     btnRefreshRosterEl.addEventListener("click", async () => {
-            if (isBattling) return;
-            try {
-                const types = await FetchAllTypes();
-                RenderTypeOptions(types);
-                filterSelectEl.value = activeFilter;
-                await LoadAndRenderRoster();
-            } catch (error) {
-                SetSyncStatus(`Refresh failed: ${error.message}`, "danger");
-            }
-        });
+        if (isBattling) return;
+        try {
+            const types = await FetchAllTypes();
+            RenderTypeOptions(types);
+            filterSelectEl.value = activeFilter;
+            await LoadAndRenderRoster();
+        } catch (error) {
+            SetSyncStatus(`Refresh failed: ${error.message}`, "danger");
+        }
+    });
     
     ClearCombatLog();
     document.querySelector("#btn-logout").addEventListener("click", () => {
         Logout();
         window.location.reload();
     });
+
+    document.querySelector("#btn-profile").addEventListener("click", () => ToggleProfileCard());
+    document.querySelector("#input-avatar").addEventListener("change", HandleAvatarChange);
+    // Clicking anywhere else closes the card
+    document.addEventListener("click", (event) => {
+        if (!event.target.closest("#auth-user")) ToggleProfileCard(false);
+    });
+
     await RestoreSession();
     CloseFighterForm();
 

@@ -31,9 +31,16 @@
         </div>
 
         <!-- Second, logout -->
-        <div class="d-flex align-items-center gap-2 d-none" id="auth-user">
+        <div class="d-flex align-items-center gap-2 position-relative d-none" id="auth-user">
           <span class="small" id="auth-user-label"></span>
-          <button type="button" class="btn btn-outline-light btn-sm" id="btn-logout">Log Out</button>
+          <button type="button" class="btn p-0 border-0" id="btn-profile" aria-label="Profile options" aria-expanded="false">
+            <img id="auth-avatar" class="rounded-circle border object-fit-cover" src="./images/icon.png" alt="Profile picture" width="40" height="40">
+          </button>
+          <div class="card shadow position-absolute end-0 top-100 mt-2 p-2 gap-2 d-none" id="profile-card" style="z-index: 10; min-width: 220px;">
+            <label for="input-avatar" class="btn btn-outline-primary btn-sm">Change Profile Picture</label>
+            <input type="file" id="input-avatar" class="d-none" accept="image/jpeg,image/png,image/webp">
+            <button type="button" class="btn btn-outline-danger btn-sm" id="btn-logout">Log Out</button>
+          </div>
         </div>
 
         <!-- stats -->

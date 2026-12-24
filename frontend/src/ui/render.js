@@ -115,7 +115,7 @@ export const RenderFighterList = (fighters, { onSelect, onEdit, onDelete, curren
         // Owner badge (raw user id)
         const ownerBadgeEl = document.createElement("span");
         ownerBadgeEl.className = "badge text-bg-light border ms-1";
-        ownerBadgeEl.textContent = `Owner: ${userId}`;
+        ownerBadgeEl.textContent = `Owner: #${userId}`;
 
         // Character alignment type
         const typeName = type?.name ?? "Unknown";
@@ -294,4 +294,16 @@ export const RenderAuthHeader = (user) => {
     document.querySelector("#auth-guest").classList.toggle("d-none", Boolean(user));
     document.querySelector("#auth-user").classList.toggle("d-none", !user);
     document.querySelector("#btn-toggle-form").classList.toggle("d-none", !user);
+};
+
+export const RenderAvatar = (url) => {
+    document.querySelector("#auth-avatar").src = url;
+};
+
+// No argument = flip the card; true or false = force open or closed
+export const ToggleProfileCard = (isOpen) => {
+    const cardEl = document.querySelector("#profile-card");
+    const show = isOpen ?? cardEl.classList.contains("d-none");
+    cardEl.classList.toggle("d-none", !show);
+    document.querySelector("#btn-profile").setAttribute("aria-expanded", String(show));
 };

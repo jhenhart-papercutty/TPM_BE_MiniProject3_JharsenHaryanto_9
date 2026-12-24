@@ -50,3 +50,26 @@ export const FetchCurrentUser = async () => {
     }
     return payload.data;
 };
+
+export const GetAvatarUrl = (filename) =>
+    filename ? `http://localhost:3000/uploads/${filename}` : "./images/icon.png";
+
+export const UploadAvatar = async (file) => {
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    // No Content-Type here: the browser sets it for file uploads
+    const response = await fetch(`${API_BASE_URL}/auth/avatar`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${GetToken()}` },
+        body: formData,
+    });
+
+    const payload = await response.json();
+    if (!response.ok) {
+        const error = new Error(payload.message || `HTTP Error ${response.status}`);
+        error.status = response.status;
+        throw error;
+    }
+    return payload.data;
+};
