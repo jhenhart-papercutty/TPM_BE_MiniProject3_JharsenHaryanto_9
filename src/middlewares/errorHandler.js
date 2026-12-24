@@ -8,6 +8,13 @@ export const ErrorHandler = (err, req, res, next) => {
         });
     }
     
+    if (err.name === "MulterError") {
+        const message = err.code === "LIMIT_FILE_SIZE"
+            ? "Image is too large (max 2 MB)."
+            : "Invalid upload. Send one image in the 'avatar' field.";
+        return res.status(400).json({ success: false, message });
+    }
+
     // Prisma ORM Error Codes
     if (err.code === "P2025") {
         return res.status(404).json({

@@ -24,7 +24,9 @@ const RequestJson = async (url, options = {}) => {
     const payload = await response.json();
     if (!response.ok) {
         // Skips all following code and goes straight to whatever lowest try-catch block exist
-        throw new Error(payload.message || `HTTP Error ${response.status}`);
+        const error = new Error(payload.message || `HTTP Error ${response.status}`);
+        error.status = response.status;
+        throw error;
     }
 
     return payload.data;

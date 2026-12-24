@@ -71,5 +71,5 @@ export const GetElementBadgeClass = (spAtk) => {
 export const FormatFighterOptionText = (fighter) => {
     const { name, type, sp_atk, hp, atk } = fighter;
     const typeName = type?.name ?? "Unknown"
-    return `${name} (${type} - ${sp_atk} | HP: ${hp} | ATK: ${atk})`;
+    return `${name} (${typeName} - ${sp_atk} | HP: ${hp} | ATK: ${atk})`;
 };

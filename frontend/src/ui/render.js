@@ -70,7 +70,7 @@ export const RenderTypeOptions = (types) => {
 };
 
 // Render dynamic character list in the right panel
-export const RenderFighterList = (fighters, { onSelect, onEdit, onDelete }) => {
+export const RenderFighterList = (fighters, { onSelect, onEdit, onDelete, currentUserId }) => {
     // Clear the list to renew and repopulate
     fighterListEl.replaceChildren();
 
@@ -84,7 +84,7 @@ export const RenderFighterList = (fighters, { onSelect, onEdit, onDelete }) => {
 
     // Create each character listed
     fighters.forEach((fighter) => {
-        const { id, name, type, sp_atk, hp, atk } = fighter;
+        const { id, name, type, sp_atk, hp, atk, userId } = fighter;
 
         // Card body for the character info
         const cardEl = document.createElement("div");
@@ -109,12 +109,21 @@ export const RenderFighterList = (fighters, { onSelect, onEdit, onDelete }) => {
 
         // Character elemental advantage
         const spBadgeEl = document.createElement("span");
+        spBadgeEl.className = `badge ${GetElementBadgeClass(sp_atk)} ms-1`;
+        spBadgeEl.textContent = sp_atk
+
+        // Owner badge (raw user id)
+        const ownerBadgeEl = document.createElement("span");
+        ownerBadgeEl.className = "badge text-bg-light border ms-1";
+        ownerBadgeEl.textContent = `Owner: ${userId}`;
+
+        // Character alignment type
         const typeName = type?.name ?? "Unknown";
         typeBadgeEl.className = `badge ${badgeClassMap[typeName] ?? "text-bg-secondary"} ms-1`;
         typeBadgeEl.textContent = typeName;
 
         // Combined name, alignmment, and elemental rightward (inline)
-        titleEl.append(typeBadgeEl, spBadgeEl);
+        titleEl.append(typeBadgeEl, spBadgeEl, ownerBadgeEl);
 
         const statsEl = document.createElement("small");
         statsEl.className = "text-muted";
@@ -145,7 +154,12 @@ export const RenderFighterList = (fighters, { onSelect, onEdit, onDelete }) => {
         deleteBtnEl.textContent = "Delete";
         deleteBtnEl.addEventListener("click", () => onDelete(id));
 
-        actionGroupEl.append(selectBtnEl, editBtnEl, deleteBtnEl);
+        // Don't include edit and delete for non owners
+        actionGroupEl.append(selectBtnEl);
+        if (userId === currentUserId) {
+            actionGroupEl.append(editBtnEl, deleteBtnEl);
+        }
+
         bodyEl.append(infoWrapperEl, actionGroupEl);
         cardEl.appendChild(bodyEl);
         fighterListEl.appendChild(cardEl);
@@ -271,4 +285,13 @@ export const GetFormInputValues = () => ({
 export const SetSyncStatus = (message, statusType = "muted") => {
     syncStatusEl.textContent = message;
     syncStatusEl.className = `small text-${statusType}`;
+};
+
+// Switch the header between guest buttons and the logged-in label
+export const RenderAuthHeader = (user) => {
+    const labelEl = document.querySelector("#auth-user-label");
+    labelEl.textContent = user ? `${user.email} (${user.id})` : "";
+    document.querySelector("#auth-guest").classList.toggle("d-none", Boolean(user));
+    document.querySelector("#auth-user").classList.toggle("d-none", !user);
+    document.querySelector("#btn-toggle-form").classList.toggle("d-none", !user);
 };

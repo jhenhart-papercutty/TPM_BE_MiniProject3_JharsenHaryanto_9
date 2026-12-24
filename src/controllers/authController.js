@@ -2,6 +2,7 @@ import bcrypt from "bcrypt";
 import prisma from "../utils/prismaClient.js";
 import { SendSuccess } from "../utils/response.js";
 import { SignToken } from "../utils/token.js";
+import { DeleteUpload } from "../utils/fileHelper.js";
 
 const SALT_ROUNDS = 10;
 
@@ -76,7 +77,7 @@ export default class AuthController {
         try {
             const user = await prisma.user.findUnique({
                 where: { id: req.user.id },
-                select: { id: true, email: true, createdAt: true },
+                select: { id: true, email: true, avatar: true, createdAt: true },
             });
 
             if (!user) {
@@ -88,4 +89,32 @@ export default class AuthController {
             next(error);
         }
     }
+
+    static async UpdateAvatar(req, res, next) {
+        try {
+            if (!req.file) {
+                throw CreateAuthError(400, "Please choose an image to upload.");
+            }
+
+            const oldUser = await prisma.user.findUnique({
+                where: { id: req.user.id },
+                select: { avatar: true },
+            });
+            const updatedUser = await prisma.user.update({
+                where: { id: req.user.id },
+                data: { avatar: req.file.filename },
+                select: { id: true, email: true, avatar: true },
+            });
+
+            // Saved successfully, so the old picture can go
+            await DeleteUpload(oldUser?.avatar);
+            return SendSuccess(res, 200, "Profile picture updated", updatedUser);
+        } catch (error) {
+            // Saving failed, so don't keep the new file
+            await DeleteUpload(req.file?.filename);
+            next(error);
+        }
+    }
 }
+
+

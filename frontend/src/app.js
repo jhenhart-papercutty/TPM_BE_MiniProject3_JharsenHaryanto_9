@@ -27,6 +27,7 @@ import {
     ResetFighterForm,
     SetSyncStatus,
     ShowFormError,
+    RenderAuthHeader
 } from "./ui/render.js";
 import { FetchCurrentUser, Logout } from "./data/auth.js";
 
@@ -38,6 +39,7 @@ let selectedSideAId = null;
 let selectedSideBId = null;
 let isNextSelectSideA = true;
 let isBattling = false;
+let currentUserId = null;
 
 // Interactive Control element (buttons to press :D )
 const btnStartBattleEl = document.querySelector("#btn-start-battle-top");
@@ -74,6 +76,17 @@ const RenderArenaAndDropdowns = () => {
     RenderArenaHp(sideA, sideB);
 };
 
+// Pop up a warning for login (401) and ownership (403) problems
+const AlertAuthError = (error) => {
+    if (error.status !== 401 && error.status !== 403) return;
+    alert(error.message);
+    // A 401 means the session is no longer valid, so log out and refresh
+    if (error.status === 401) {
+        Logout();
+        window.location.reload();
+    }
+};
+
 const LoadAndRenderRoster = async () => {
     SetSyncStatus("Loading roster from server...", "secondary");
     try {
@@ -88,6 +101,7 @@ const LoadAndRenderRoster = async () => {
             onSelect: HandleSelectFromList,
             onEdit: HandleEditFighter,
             onDelete: HandleDeleteFighter,
+            currentUserId
         });
         SetSyncStatus(`Synced (${displayedFighters.length} fighter(s) shown).`, "success");
     } catch (error) {
@@ -136,6 +150,7 @@ const HandleDeleteFighter = async (id) => {
         await LoadAndRenderRoster();
     } catch (error) {
         SetSyncStatus(`Delete failed: ${error.message}`, "danger");
+        AlertAuthError(error);
     }
 };
 
@@ -177,6 +192,7 @@ const HandleFormSubmit = async (event) => {
     } catch (error) {
         ShowFormError(error.message);
         SetSyncStatus(`Save failed: ${error.message}`, "danger");
+        AlertAuthError(error);
     }
 };
 
@@ -218,10 +234,8 @@ const HandleStartBattle = async () => {
 const RestoreSession = async () => {
     try {
         const user = await FetchCurrentUser();
-        if (!user) return;
-        document.querySelector("#auth-user-label").textContent = `${user.email} (${user.id})`;
-        document.querySelector("#auth-guest").classList.add("d-none");
-        document.querySelector("#auth-user").classList.remove("d-none");
+        currentUserId = user?.id ?? null;
+        RenderAuthHeader(user);
     } catch (error) {
         AppendCombatLog(`[ERROR] ${error.message}`, "system");
     }
