@@ -7,8 +7,16 @@ A rudimentary proof of concept of a text-based, turn based, battle system, built
 - JavaScript, the *brain*, the *mastermind*, for the mechanics (using ES modules)  
 
 Alongside that, there exist these helpful **🌟modules🌟**:
-- Express.js, the *helper*, the **middle**man, that guides http request routing
-- Prisma <sup>(with support from MySQL)</sup>, the *memory*, the *gatekeeper*, to the **data** of the website
+- **Express.js**, the *helper*, the **middle**man, that guides http request routing
+- **Prisma** <sup>(with support from MySQL)</sup>, the *memory*, the *gatekeeper*, to the **data** of the website
+- **bcrypt** : *obscures* passwords before they're saved
+- **jsonwebtoken** : keeps tracks of logged in users by *tokens*
+- **express-rate-limit** : guards login and registration from *spam*
+- **Multer** : handles profile picture *uploads*
+- **Nodemailer** : sends the *welcome email*
+- **CORS** : lets the frontend talk to the server
+- **dotenv** : keeps secrets in the `.env` file
+- **Nodemon** : restarts the server while you code
 
 ##### *[(Skip to the chase, how do I run this?)](#how-to-play)*
 ## It includes:
@@ -27,6 +35,13 @@ You can look around and battle **without an account**. To make your own characte
 Once you're in, you'll see your email with your **ID** in brackets. Click your profile picture to:
 - **Change Profile Picture** (JPG, PNG or WEBP, up to 2 MB)
 - **Log Out**
+
+**Why make an account?** You get your very own characters and can...
+- **Add** new fighters to the arena
+- **Edit** the ones you've made
+- **Delete** them when their time is up
+
+Only *you* can change your characters. Everyone else can still pick them for a battle.
 
 ---
 
