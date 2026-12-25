@@ -1,12 +1,11 @@
 {
-  "name": "tpm_be_miniproject2_jharsenharyanto_9",
+  "name": "tpm_be_miniproject3_jharsenharyanto_9",
   "version": "0.0.1",
   "description": "",
   "main": "nodemon index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon server.js",
-    "postinstall": "prisma skills sync || exit 0"
+    "dev": "nodemon server.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"
